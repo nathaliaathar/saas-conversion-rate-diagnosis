@@ -10,7 +10,11 @@ sns.set_theme(style="whitegrid", palette="bright")
 HIGHLIGHT = "#6D28D9"
 MUTED = "#8C9DB5"
 WARNING = "#C44E52"
-APPROACH_COLORS = {"Quarter-over-quarter read": MUTED, "Diagnosis engine": HIGHLIGHT}
+APPROACH_COLORS = {
+    "Quarter-over-quarter read": MUTED,
+    "Global test, then Holm": "#C47B2B",
+    "Diagnosis engine": HIGHLIGHT,
+}
 
 
 #1
@@ -162,7 +166,7 @@ def plot_scenario_lab(lab, scenario_names):
     ax.set_ylabel("")
     seeds = lab["seed"].nunique()
     ax.set_title(f"Six hidden scenarios, {seeds} seeds each")
-    ax.legend(title="", frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2)
+    ax.legend(title="", frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3)
     fig.tight_layout()
     _save(fig, "scenario_lab.png")
     plt.show()

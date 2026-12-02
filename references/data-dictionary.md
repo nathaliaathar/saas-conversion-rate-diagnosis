@@ -4,6 +4,8 @@ Source file: `data/opportunities.csv`. **Created with ChatGPT.** It is not a rea
 
 The rules behind the file are realistic (SMB converts above Enterprise, Partner above Outbound), and one change is hidden in 2026-Q2. The notebooks are not told what it is.
 
+The diagnosis uses `converted`, the final outcome. The score does not. It predicts a win within 90 days of `created_date`, and it is fit only on deals whose 90-day window closed before 1 January 2026. `close_date` and `sales_cycle_days` are how that label is built. They are not model features.
+
 **When is it known?** Creation means the column exists when the opportunity is opened, so a model may use it. During means it is filled in while the deal runs. Outcome means it is written when the deal closes.
 
 | Column name | Description | Data type | When is it known? |

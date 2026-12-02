@@ -239,6 +239,28 @@ def diagnose(work):
 
 
 #11
+def screened_diagnose(work, dimensions=DIMENSIONS):
+    # Title: Test the drop, then correct the group tests
+    # Explanation: This can say nothing changed, or that no single group stands out.
+    overall = overall_change(work)
+    result = {"overall": overall, "dimension": None, "category": None, "drivers": []}
+    if overall["p_value"] >= ALPHA or overall["change"] > -MATERIAL_DROP:
+        return {**result, "label": "No meaningful change"}
+    candidates = group_candidates(work, dimensions)
+    significant = candidates[(candidates["z"] < 0) & (candidates["p_holm"] < ALPHA)]
+    if significant.empty:
+        return {**result, "label": "Systemic decline"}
+    first = significant.sort_values("change_inside").iloc[0]
+    return {
+        **result,
+        "label": "Localized decline",
+        "dimension": first["dimension"],
+        "category": first["category"],
+        "drivers": [first["category"]],
+    }
+
+
+#12
 def naive_diagnose(work, dimensions=DIMENSIONS):
     # Title: The quarter-over-quarter read most teams use
     # Explanation: If the rate fell, blame the group with the largest raw drop.
@@ -262,7 +284,7 @@ def naive_diagnose(work, dimensions=DIMENSIONS):
     }
 
 
-#12
+#13
 def is_correct(result, truth):
     # Title: Score a diagnosis against the hidden truth
     # Explanation: The label must match. A local drop must also name a true group.
@@ -275,7 +297,7 @@ def is_correct(result, truth):
     return True
 
 
-#13
+#14
 def scenario_lab(simulate, truths, seeds, approaches):
     # Title: Run every approach on many simulated quarters
     # Explanation: Each row is one seed of one scenario, with the answer and whether it was right.
@@ -298,7 +320,7 @@ def scenario_lab(simulate, truths, seeds, approaches):
     return pd.DataFrame(rows)
 
 
-#14
+#15
 def bootstrap_drivers(work, approach, n_resamples=200, seed=42):
     # Title: Rerun a diagnosis on resampled copies of the quarters
     # Explanation: A stable answer should name the same driver on most copies.

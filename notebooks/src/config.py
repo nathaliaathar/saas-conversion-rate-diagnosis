@@ -24,3 +24,7 @@ RANDOM_STATE = 42
 PREVIOUS_QUARTER = "2026-Q1"
 CURRENT_QUARTER = "2026-Q2"
 TRAIN_QUARTERS = ["2025-Q1", "2025-Q2", "2025-Q3", "2025-Q4"]
+
+# The score is fit on this morning. A deal's label counts only if its horizon closed the day before.
+AS_OF = "2026-01-01"
+HORIZON_DAYS = 90

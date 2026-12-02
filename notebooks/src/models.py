@@ -129,12 +129,29 @@ def capture_at_top(y_true, probability, share=0.2):
 
 
 #8
-def expected_vs_actual(frame, probability, dimension):
+def won_within(frame, horizon_days):
+    # Title: Mark wins that landed inside the horizon
+    # Explanation: A win after the window counts as a loss for this question.
+    won = frame["converted"].to_numpy() == 1
+    inside = frame["sales_cycle_days"].to_numpy() <= horizon_days
+    return (won & inside).astype(int)
+
+
+#9
+def mature_by(frame, as_of, horizon_days):
+    # Title: Keep deals whose horizon has already closed
+    # Explanation: On the cutoff morning, a later window has no label yet.
+    created = pd.to_datetime(frame["created_date"])
+    return created + pd.Timedelta(days=int(horizon_days)) < pd.Timestamp(as_of)
+
+
+#10
+def expected_vs_actual(frame, probability, dimension, outcome="converted"):
     # Title: Compare forecast and actual wins by group
     # Explanation: A forecast that misses one group points at the same place as the diagnosis.
-    table = frame.assign(expected=probability).groupby(dimension, observed=True).agg(
-        deals=("converted", "size"),
-        actual_wins=("converted", "sum"),
+    table = frame.assign(expected=probability, _outcome=frame[outcome]).groupby(dimension, observed=True).agg(
+        deals=("_outcome", "size"),
+        actual_wins=("_outcome", "sum"),
         expected_wins=("expected", "sum"),
     )
     table["gap_pct"] = 100 * (table["actual_wins"] - table["expected_wins"]) / table["expected_wins"]
